@@ -1,0 +1,15 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: allstat
+
+services:
+  swipes-url:  http://localhost:8085
+  dating-url:  http://localhost:8084
+  profiler-url: http://localhost:8083
+
+logging:
+  level:
+    com.together.allstat: DEBUG
