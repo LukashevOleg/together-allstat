@@ -41,4 +41,6 @@ public class StatsController {
     ) {
         return ResponseEntity.ok(statsService.getIdeaStat(ideaId, userId));
     }
+
+
 }

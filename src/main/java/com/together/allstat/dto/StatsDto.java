@@ -1,6 +1,7 @@
 package com.together.allstat.dto;
 
 import lombok.*;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -12,65 +13,92 @@ public class StatsDto {
 
     // ── Основной ответ ─────────────────────────────────────────────────────
 
-    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class PairStats {
-        /** Количество матчей (обоим понравилась идея) */
+        /**
+         * Количество матчей (обоим понравилась идея)
+         */
         long matchesCount;
 
-        /** Количество свиданий (COMPLETED + все принятые) */
+        /**
+         * Количество свиданий (COMPLETED + все принятые)
+         */
         long datesCount;
 
-        /** Серия подряд: кол-во и описание, напр. "3 каждые выходные" */
+        /**
+         * Серия подряд: кол-во и описание, напр. "3 каждые выходные"
+         */
         StreakInfo streak;
 
-        /** Топ-5 категорий по частоте */
+        /**
+         * Топ-5 категорий по частоте
+         */
         List<CategoryStat> topCategories;
 
-        /** Последние свидания — для таймлайна */
+        /**
+         * Последние свидания — для таймлайна
+         */
         List<DateHistoryItem> timeline;
     }
 
     // ── Серия ─────────────────────────────────────────────────────────────
 
-    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class StreakInfo {
-        /** Длина серии (кол-во недель/событий подряд) */
+        /**
+         * Длина серии (кол-во недель/событий подряд)
+         */
         int count;
 
-        /** Человекочитаемое описание, напр. "каждые выходные" */
+        /**
+         * Человекочитаемое описание, напр. "каждые выходные"
+         */
         String description;
     }
 
     // ── Категория ─────────────────────────────────────────────────────────
 
-    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class CategoryStat {
         String key;        // ROMANTIC, FOOD, ...
         String emoji;      // 🌹
         String label;      // Романтика
-        long   count;      // сколько раз
-        int    percent;    // 0–100, относительно топ-категории
+        long count;      // сколько раз
+        int percent;    // 0–100, относительно топ-категории
     }
 
     // ── Элемент таймлайна ─────────────────────────────────────────────────
 
-    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class DateHistoryItem {
-        Long      eventId;
-        String    ideaTitle;
-        String    ideaCategory;
+        Long eventId;
+        String ideaTitle;
+        String ideaCategory;
         LocalDate date;
-        String    status;   // COMPLETED, ACCEPTED, CANCELLED, DECLINED
+        String status;   // COMPLETED, ACCEPTED, CANCELLED, DECLINED
     }
 
     // ── Статистика по идее (для каталога) ────────────────────────────────
 
-    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class IdeaStat {
-        Long   ideaId;
-        long   totalDates;   // сколько пар сходили на это свидание
-        long   savesCount;   // сколько пар сохранили идею
-        long   matchesCount; // сколько матчей по этой идее
-        double rating;       // средний рейтинг (0.0–5.0), пока заглушка
+        Long ideaId;
+        long totalDates;   // сколько пар сходили на это свидание
+        int percentPositiveReview;   // процент сколько положительных оценок (4 и 5)
     }
 }

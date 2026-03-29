@@ -9,6 +9,7 @@ services:
   swipes-url:  http://localhost:8085
   dating-url:  http://localhost:8084
   profiler-url: http://localhost:8083
+  idea-hub-url: http://localhost:8082
 
 logging:
   level:

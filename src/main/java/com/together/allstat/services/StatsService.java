@@ -1,6 +1,7 @@
 package com.together.allstat.services;
 
 import com.together.allstat.client.DatingClient;
+import com.together.allstat.client.IdeaHubClient;
 import com.together.allstat.client.SwipesClient;
 import com.together.allstat.dto.StatsDto.*;
 import lombok.RequiredArgsConstructor;
@@ -16,40 +17,41 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class StatsService {
 
-    private final DatingClient   datingClient;
-    private final SwipesClient   swipesClient;
+    private final DatingClient datingClient;
+    private final SwipesClient swipesClient;
+    private final IdeaHubClient ideaHubClient;
     // Эмодзи и метки категорий
     private static final Map<String, String> EMOJI = Map.of(
-            "ROMANTIC",      "🌹",
-            "FOOD",          "🍷",
-            "OUTDOOR",       "🌲",
-            "CULTURE",       "🎨",
-            "RELAX",         "🧖",
-            "ACTIVE",        "⚡",
+            "ROMANTIC", "🌹",
+            "FOOD", "🍷",
+            "OUTDOOR", "🌲",
+            "CULTURE", "🎨",
+            "RELAX", "🧖",
+            "ACTIVE", "⚡",
             "ENTERTAINMENT", "🎭",
-            "INDOOR",        "🏠",
-            "WELLNESS",      "🧘",
-            "OTHER",         "✨"
+            "INDOOR", "🏠",
+            "WELLNESS", "🧘",
+            "OTHER", "✨"
     );
     private static final Map<String, String> LABEL = Map.of(
-            "ROMANTIC",      "Романтика",
-            "FOOD",          "Гастро",
-            "OUTDOOR",       "Природа",
-            "CULTURE",       "Культура",
-            "RELAX",         "Релакс",
-            "ACTIVE",        "Активный отдых",
+            "ROMANTIC", "Романтика",
+            "FOOD", "Гастро",
+            "OUTDOOR", "Природа",
+            "CULTURE", "Культура",
+            "RELAX", "Релакс",
+            "ACTIVE", "Активный отдых",
             "ENTERTAINMENT", "Развлечение",
-            "INDOOR",        "Дома",
-            "WELLNESS",      "Велнес",
-            "OTHER",         "Другое"
+            "INDOOR", "Дома",
+            "WELLNESS", "Велнес",
+            "OTHER", "Другое"
     );
 
     // ── Основной метод ─────────────────────────────────────────────────────
 
     public PairStats getPairStats(Long userId) {
         // Параллельно запрашиваем все источники
-        var allEvents  = datingClient.getAllChats(userId);
-        var matches    = swipesClient.getMatches(userId);
+        var allEvents = datingClient.getAllChats(userId);
+        var matches = swipesClient.getMatches(userId);
 // ── Базовые счётчики ───────────────────────────────────────────────
         long datesCount = allEvents.stream()
                 .filter(e -> "ACCEPTED".equals(e.getStatus())
@@ -134,7 +136,7 @@ public class StatsService {
      */
     private List<CategoryStat> computeCategories(
             List<DatingClient.DateEventDto> events,
-            List<SwipesClient.MatchDto>     matches) {
+            List<SwipesClient.MatchDto> matches) {
 
         Map<String, Long> freq = new HashMap<>();
 
@@ -175,16 +177,17 @@ public class StatsService {
                         && ("ACCEPTED".equals(e.getStatus()) || "COMPLETED".equals(e.getStatus())))
                 .count();
 
-        long matchesCount = swipesClient.getMatches(userId).stream()
-                .filter(m -> ideaId.equals(m.getIdeaId()))
-                .count();
+        var reviews = ideaHubClient.getAllIdeaReviews(ideaId);
+        int percentPositiveReview =
+                (int)((double)reviews.stream().filter(reviewInfo -> reviewInfo.getRating() > 3).toList().size() /
+                        reviews.size() * 100);
+
+
 
         return IdeaStat.builder()
                 .ideaId(ideaId)
                 .totalDates(totalDates)
-                .savesCount(0)   // TODO: подключить idea-hub /api/ideas/{id}/save count
-                .matchesCount(matchesCount)
-                .rating(0.0)     // TODO: подключить систему рейтингов
+                .percentPositiveReview(percentPositiveReview)
                 .build();
     }
 }
